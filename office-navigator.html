@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企业内部个人办公地址导航</title>
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8f0fe 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* 容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        /* 顶部区域 */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            border: 1px solid rgba(225, 232, 237, 0.5);
+        }
+
+        /* 搜索框 */
+        .search-container {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 14px 20px;
+            border: 2px solid #e1e8ed;
+            border-radius: 25px;
+            font-size: 14px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background-color: #f8f9fa;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #4285f4;
+            box-shadow: 0 0 0 4px rgba(66, 133, 244, 0.1);
+            background-color: white;
+        }
+
+        /* 个人信息模块 */
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar-container {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #e1e8ed;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .avatar:hover {
+            border-color: #4285f4;
+            transform: scale(1.08);
+            box-shadow: 0 4px 12px rgba(66, 133, 244, 0.2);
+        }
+
+        .avatar-upload {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background-color: #4285f4;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .avatar-upload:hover {
+            background-color: #3367d6;
+            transform: scale(1.1);
+        }
+
+        .user-details {
+            text-align: left;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 18px;
+            margin-bottom: 4px;
+            cursor: pointer;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+
+        .user-name:hover {
+            color: #4285f4;
+            transform: translateX(2px);
+        }
+
+        .user-bio {
+            font-size: 13px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .user-bio:hover {
+            color: #4285f4;
+            transform: translateX(2px);
+        }
+
+        /* 中部核心区域 */
+        .main-content {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+            border: 1px solid rgba(225, 232, 237, 0.5);
+        }
+
+        /* Tab分类导航 */
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f2f5;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            border-radius: 25px;
+            background-color: #f0f2f5;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            color: #555;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab:hover {
+            background-color: #e1e8ed;
+            transform: translateY(-2px);
+        }
+
+        .tab.active {
+            background-color: #4285f4;
+            color: white;
+            box-shadow: 0 4px 12px rgba(66, 133, 244, 0.3);
+        }
+
+        .tab.add-tab {
+            background-color: #f8f9fa;
+            color: #4285f4;
+            border: 2px dashed #4285f4;
+        }
+
+        .tab.add-tab:hover {
+            background-color: #e8f0fe;
+            transform: translateY(-2px);
+            border-color: #3367d6;
+        }
+
+        /* 卡片网格 */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 24px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid #e1e8ed;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #4285f4, #34a853);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+            border-color: #4285f4;
+        }
+
+        .card-icon {
+            font-size: 32px;
+            margin-bottom: 15px;
+            color: #4285f4;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover .card-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .card-title {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover .card-title {
+            color: #4285f4;
+        }
+
+        .card-desc {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .card-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card:hover .card-actions {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .card-action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-action-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: left 0.3s ease;
+        }
+
+        .card-action-btn:hover::before {
+            left: 100%;
+        }
+
+        .card-action-btn.edit {
+            background-color: #4285f4;
+            color: white;
+        }
+
+        .card-action-btn.edit:hover {
+            background-color: #3367d6;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(66, 133, 244, 0.3);
+        }
+
+        .card-action-btn.delete {
+            background-color: #ea4335;
+            color: white;
+        }
+
+        .card-action-btn.delete:hover {
+            background-color: #d33a2c;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(234, 67, 53, 0.3);
+        }
+
+        .add-card-btn {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e8f0fe 100%);
+            border: 2px dashed #4285f4;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 180px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .add-card-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(66, 133, 244, 0.05), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s ease;
+        }
+
+        .add-card-btn:hover::before {
+            transform: translateX(100%);
+        }
+
+        .add-card-btn:hover {
+            border-color: #3367d6;
+            background: linear-gradient(135deg, #e8f0fe 0%, #d4e4fc 100%);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(66, 133, 244, 0.15);
+        }
+
+        .add-card-btn .card-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .add-card-btn .card-title {
+            color: #4285f4;
+        }
+
+        /* 底部区域 */
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #999;
+            font-size: 13px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(225, 232, 237, 0.5);
+        }
+
+        /* 编辑弹窗 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 16px;
+            padding: 35px;
+            width: 90%;
+            max-width: 420px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(225, 232, 237, 0.8);
+            animation: modalSlideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal h3 {
+            margin-bottom: 25px;
+            color: #333;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background-color: #f8f9fa;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4285f4;
+            box-shadow: 0 0 0 4px rgba(66, 133, 244, 0.1);
+            background-color: white;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: left 0.3s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background-color: #4285f4;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #3367d6;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(66, 133, 244, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: #f0f2f5;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background-color: #e1e8ed;
+            transform: translateY(-2px);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px 15px;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 20px;
+            }
+
+            .search-container {
+                min-width: 100%;
+            }
+
+            .user-info {
+                justify-content: center;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+
+            .card-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+                gap: 16px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .card-icon {
+                font-size: 28px;
+            }
+
+            .modal-content {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部区域 -->
+        <div class="header">
+            <!-- 个人信息模块 -->
+            <div class="user-info">
+                <div class="avatar-container">
+                    <img src="" alt="头像" class="avatar" id="userAvatar">
+                    <div class="avatar-upload" onclick="document.getElementById('avatarInput').click()">+</div>
+                    <input type="file" id="avatarInput" accept="image/*" style="display: none;">
+                </div>
+                <div class="user-details">
+                    <div class="user-name" id="userName" onclick="openEditModal('name')">小明办公导航</div>
+                    <div class="user-bio" id="userBio" onclick="openEditModal('bio')">个人办公导航中心</div>
+                </div>
+            </div>
+
+            <!-- 搜索框 -->
+            <div class="search-container">
+                <input type="text" class="search-box" id="searchBox" placeholder="搜索导航链接...">
+            </div>
+        </div>
+
+        <!-- 中部核心区域 -->
+        <div class="main-content">
+            <!-- Tab分类导航 -->
+            <div class="tabs" id="tabs">
+                <button class="tab active" data-category="internal">内部系统</button>
+                <button class="tab" data-category="office">办公工具</button>
+                <button class="tab" data-category="ai">AI工具</button>
+                <button class="tab" data-category="docs">文档中心</button>
+                <button class="tab" data-category="links">常用链接</button>
+                <button class="tab add-tab" onclick="openAddTabModal()">+ 新增分类</button>
+            </div>
+
+            <!-- 卡片网格 -->
+            <div class="card-grid" id="cardGrid">
+                <!-- 卡片将通过JavaScript动态生成 -->
+            </div>
+        </div>
+
+        <!-- 底部区域 -->
+        <div class="footer">
+            内部专用，请勿外传
+        </div>
+    </div>
+
+    <!-- 编辑弹窗 -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <h3 id="modalTitle">编辑信息</h3>
+            <div class="form-group">
+                <label for="editInput">内容</label>
+                <input type="text" id="editInput" placeholder="请输入...">
+                <textarea id="editTextarea" placeholder="请输入..." style="display: none; height: 100px;"></textarea>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closeEditModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveEdit()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增分类弹窗 -->
+    <div class="modal" id="addTabModal">
+        <div class="modal-content">
+            <h3>新增分类</h3>
+            <div class="form-group">
+                <label for="tabName">分类名称</label>
+                <input type="text" id="tabName" placeholder="请输入分类名称">
+            </div>
+            <div class="form-group">
+                <label for="tabId">分类ID</label>
+                <input type="text" id="tabId" placeholder="请输入分类ID（英文小写，无空格）">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closeAddTabModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveAddTab()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 编辑分类弹窗 -->
+    <div class="modal" id="editTabModal">
+        <div class="modal-content">
+            <h3>编辑分类</h3>
+            <div class="form-group">
+                <label for="editTabName">分类名称</label>
+                <input type="text" id="editTabName" placeholder="请输入分类名称">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closeEditTabModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveEditTab()">保存</button>
+                <button class="btn btn-secondary" style="background-color: #ea4335; color: white;" onclick="deleteTab()">删除分类</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增链接弹窗 -->
+    <div class="modal" id="addCardModal">
+        <div class="modal-content">
+            <h3>新增链接</h3>
+            <div class="form-group">
+                <label for="cardName">链接名称</label>
+                <input type="text" id="cardName" placeholder="请输入链接名称">
+            </div>
+            <div class="form-group">
+                <label for="cardUrl">链接地址</label>
+                <input type="text" id="cardUrl" placeholder="请输入链接地址">
+            </div>
+            <div class="form-group">
+                <label for="cardDesc">链接描述</label>
+                <input type="text" id="cardDesc" placeholder="请输入链接描述">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closeAddCardModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveAddCard()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 编辑链接弹窗 -->
+    <div class="modal" id="editCardModal">
+        <div class="modal-content">
+            <h3>编辑链接</h3>
+            <div class="form-group">
+                <label for="editCardName">链接名称</label>
+                <input type="text" id="editCardName" placeholder="请输入链接名称">
+            </div>
+            <div class="form-group">
+                <label for="editCardUrl">链接地址</label>
+                <input type="text" id="editCardUrl" placeholder="请输入链接地址">
+            </div>
+            <div class="form-group">
+                <label for="editCardDesc">链接描述</label>
+                <input type="text" id="editCardDesc" placeholder="请输入链接描述">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closeEditCardModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveEditCard()">保存</button>
+                <button class="btn btn-secondary" style="background-color: #ea4335; color: white;" onclick="deleteCard()">删除链接</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 个人信息数据
+        let userData = {
+            name: '小明办公导航',
+            bio: '个人办公导航中心',
+            avatar: ''
+        };
+
+        // 导航数据
+        let navigationData = {
+            internal: [
+                { name: '企业OA系统', url: '#', desc: '内部办公系统' },
+                { name: '人事管理系统', url: '#', desc: '员工信息管理' },
+                { name: '财务管理系统', url: '#', desc: '财务数据管理' },
+                { name: '项目管理系统', url: '#', desc: '项目进度跟踪' }
+            ],
+            office: [
+                { name: '企业邮箱', url: '#', desc: '公司邮件系统' },
+                { name: '会议系统', url: '#', desc: '线上会议工具' },
+                { name: '考勤系统', url: '#', desc: '打卡签到系统' },
+                { name: '审批系统', url: '#', desc: '流程审批工具' }
+            ],
+            ai: [
+                { name: '企业AI助手', url: '#', desc: '智能办公助手' },
+                { name: '文档智能分析', url: '#', desc: '文档自动分析' },
+                { name: '智能客服系统', url: '#', desc: '客户服务AI' },
+                { name: '数据分析平台', url: '#', desc: '业务数据智能分析' }
+            ],
+            docs: [
+                { name: '公司制度', url: '#', desc: '企业规章制度' },
+                { name: '员工手册', url: '#', desc: '员工操作指南' },
+                { name: '培训资料', url: '#', desc: '内部培训文档' },
+                { name: '项目文档', url: '#', desc: '项目相关资料' }
+            ],
+            links: [
+                { name: '百度', url: 'https://www.baidu.com', desc: '搜索引擎' },
+                { name: '腾讯文档', url: 'https://docs.qq.com', desc: '在线文档' },
+                { name: '阿里云', url: 'https://www.aliyun.com', desc: '云服务平台' },
+                { name: 'GitHub', url: 'https://github.com', desc: '代码托管平台' }
+            ]
+        };
+
+        // 分类名称映射
+        let categoryNames = {
+            internal: '内部系统',
+            office: '办公工具',
+            ai: 'AI工具',
+            docs: '文档中心',
+            links: '常用链接'
+        };
+
+        // 当前活跃分类
+        let currentCategory = 'internal';
+        // 当前编辑的卡片索引
+        let currentCardIndex = -1;
+        // 当前编辑的分类ID
+        let currentTabId = '';
+
+        // 初始化页面
+        function init() {
+            // 加载本地存储的数据
+            loadUserData();
+            loadNavigationData();
+            loadCategoryNames();
+            // 渲染分类标签
+            renderTabs();
+            // 渲染导航卡片
+            renderCards(currentCategory);
+            // 绑定事件
+            bindEvents();
+        }
+
+        // 加载本地存储的用户数据
+        function loadUserData() {
+            const savedData = localStorage.getItem('userData');
+            if (savedData) {
+                userData = JSON.parse(savedData);
+                updateUserInfo();
+            }
+        }
+
+        // 保存用户数据到本地存储
+        function saveUserData() {
+            localStorage.setItem('userData', JSON.stringify(userData));
+        }
+
+        // 加载本地存储的导航数据
+        function loadNavigationData() {
+            const savedData = localStorage.getItem('navigationData');
+            if (savedData) {
+                navigationData = JSON.parse(savedData);
+            }
+        }
+
+        // 保存导航数据到本地存储
+        function saveNavigationData() {
+            localStorage.setItem('navigationData', JSON.stringify(navigationData));
+        }
+
+        // 加载本地存储的分类名称
+        function loadCategoryNames() {
+            const savedData = localStorage.getItem('categoryNames');
+            if (savedData) {
+                categoryNames = JSON.parse(savedData);
+            }
+        }
+
+        // 保存分类名称到本地存储
+        function saveCategoryNames() {
+            localStorage.setItem('categoryNames', JSON.stringify(categoryNames));
+        }
+
+        // 更新用户信息显示
+        function updateUserInfo() {
+            document.getElementById('userName').textContent = userData.name;
+            document.getElementById('userBio').textContent = userData.bio;
+            if (userData.avatar) {
+                document.getElementById('userAvatar').src = userData.avatar;
+            }
+        }
+
+        // 渲染分类标签
+        function renderTabs() {
+            const tabsContainer = document.getElementById('tabs');
+            tabsContainer.innerHTML = '';
+
+            // 渲染分类标签
+            Object.entries(categoryNames).forEach(([id, name]) => {
+                const tabElement = document.createElement('button');
+                tabElement.className = `tab ${currentCategory === id ? 'active' : ''}`;
+                tabElement.dataset.category = id;
+                tabElement.textContent = name;
+                tabElement.onclick = () => switchTab(id);
+                // 双击编辑分类
+                tabElement.ondblclick = () => openEditTabModal(id);
+                tabsContainer.appendChild(tabElement);
+            });
+
+            // 添加新增分类按钮
+            const addTabButton = document.createElement('button');
+            addTabButton.className = 'tab add-tab';
+            addTabButton.onclick = openAddTabModal;
+            addTabButton.textContent = '+ 新增分类';
+            tabsContainer.appendChild(addTabButton);
+        }
+
+        // 切换分类
+        function switchTab(category) {
+            currentCategory = category;
+            renderTabs();
+            renderCards(category);
+        }
+
+        // 渲染导航卡片
+        function renderCards(category) {
+            const cardGrid = document.getElementById('cardGrid');
+            const cards = navigationData[category] || [];
+
+            cardGrid.innerHTML = '';
+
+            // 渲染链接卡片
+            cards.forEach((card, index) => {
+                const cardElement = document.createElement('div');
+                cardElement.className = 'card';
+                cardElement.innerHTML = `
+                    <div class="card-icon">📌</div>
+                    <div class="card-title">${card.name}</div>
+                    <div class="card-desc">${card.desc}</div>
+                    <div class="card-actions">
+                        <button class="card-action-btn edit" onclick="openEditCardModal(${index})">编辑</button>
+                        <button class="card-action-btn delete" onclick="deleteCard(${index})">删除</button>
+                    </div>
+                `;
+                // 点击卡片打开链接
+                cardElement.addEventListener('click', (e) => {
+                    if (!e.target.classList.contains('card-action-btn')) {
+                        window.open(card.url, '_blank');
+                    }
+                });
+                cardGrid.appendChild(cardElement);
+            });
+
+            // 添加新增链接按钮
+            const addCardButton = document.createElement('div');
+            addCardButton.className = 'card add-card-btn';
+            addCardButton.onclick = openAddCardModal;
+            addCardButton.innerHTML = `
+                <div class="card-icon">+</div>
+                <div class="card-title">新增链接</div>
+            `;
+            cardGrid.appendChild(addCardButton);
+        }
+
+        // 绑定事件
+        function bindEvents() {
+            // 搜索功能
+            document.getElementById('searchBox').addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                const cardGrid = document.getElementById('cardGrid');
+                const cards = cardGrid.querySelectorAll('.card');
+
+                cards.forEach(card => {
+                    if (card.classList.contains('add-card-btn')) {
+                        card.style.display = 'flex';
+                        return;
+                    }
+                    const title = card.querySelector('.card-title').textContent.toLowerCase();
+                    const desc = card.querySelector('.card-desc').textContent.toLowerCase();
+                    if (title.includes(searchTerm) || desc.includes(searchTerm)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+
+            // 头像上传
+            document.getElementById('avatarInput').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        userData.avatar = event.target.result;
+                        updateUserInfo();
+                        saveUserData();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        // 打开编辑弹窗
+        function openEditModal(type) {
+            const modal = document.getElementById('editModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const editInput = document.getElementById('editInput');
+            const editTextarea = document.getElementById('editTextarea');
+
+            if (type === 'name') {
+                modalTitle.textContent = '编辑昵称';
+                editInput.value = userData.name;
+                editInput.style.display = 'block';
+                editTextarea.style.display = 'none';
+            } else if (type === 'bio') {
+                modalTitle.textContent = '编辑简介';
+                editTextarea.value = userData.bio;
+                editInput.style.display = 'none';
+                editTextarea.style.display = 'block';
+            }
+
+            modal.style.display = 'flex';
+            // 存储当前编辑类型
+            modal.dataset.editType = type;
+        }
+
+        // 关闭编辑弹窗
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        // 保存编辑
+        function saveEdit() {
+            const modal = document.getElementById('editModal');
+            const editType = modal.dataset.editType;
+            const editInput = document.getElementById('editInput');
+            const editTextarea = document.getElementById('editTextarea');
+
+            if (editType === 'name') {
+                userData.name = editInput.value;
+            } else if (editType === 'bio') {
+                userData.bio = editTextarea.value;
+            }
+
+            updateUserInfo();
+            saveUserData();
+            closeEditModal();
+        }
+
+        // 打开新增分类弹窗
+        function openAddTabModal() {
+            const modal = document.getElementById('addTabModal');
+            document.getElementById('tabName').value = '';
+            document.getElementById('tabId').value = '';
+            modal.style.display = 'flex';
+        }
+
+        // 关闭新增分类弹窗
+        function closeAddTabModal() {
+            document.getElementById('addTabModal').style.display = 'none';
+        }
+
+        // 保存新增分类
+        function saveAddTab() {
+            const tabName = document.getElementById('tabName').value.trim();
+            const tabId = document.getElementById('tabId').value.trim().toLowerCase().replace(/\s+/g, '');
+
+            if (!tabName || !tabId) {
+                alert('请填写分类名称和ID');
+                return;
+            }
+
+            if (categoryNames[tabId]) {
+                alert('分类ID已存在');
+                return;
+            }
+
+            // 添加分类
+            categoryNames[tabId] = tabName;
+            navigationData[tabId] = [];
+
+            // 保存数据
+            saveCategoryNames();
+            saveNavigationData();
+
+            // 刷新页面
+            switchTab(tabId);
+            closeAddTabModal();
+        }
+
+        // 打开编辑分类弹窗
+        function openEditTabModal(tabId) {
+            const modal = document.getElementById('editTabModal');
+            document.getElementById('editTabName').value = categoryNames[tabId];
+            modal.style.display = 'flex';
+            currentTabId = tabId;
+        }
+
+        // 关闭编辑分类弹窗
+        function closeEditTabModal() {
+            document.getElementById('editTabModal').style.display = 'none';
+            currentTabId = '';
+        }
+
+        // 保存编辑分类
+        function saveEditTab() {
+            const tabName = document.getElementById('editTabName').value.trim();
+
+            if (!tabName) {
+                alert('请填写分类名称');
+                return;
+            }
+
+            categoryNames[currentTabId] = tabName;
+            saveCategoryNames();
+            renderTabs();
+            closeEditTabModal();
+        }
+
+        // 删除分类
+        function deleteTab() {
+            if (confirm('确定要删除这个分类吗？')) {
+                delete categoryNames[currentTabId];
+                delete navigationData[currentTabId];
+                saveCategoryNames();
+                saveNavigationData();
+                // 切换到第一个分类
+                const firstCategory = Object.keys(categoryNames)[0];
+                if (firstCategory) {
+                    switchTab(firstCategory);
+                }
+                closeEditTabModal();
+            }
+        }
+
+        // 打开新增链接弹窗
+        function openAddCardModal() {
+            const modal = document.getElementById('addCardModal');
+            document.getElementById('cardName').value = '';
+            document.getElementById('cardUrl').value = '';
+            document.getElementById('cardDesc').value = '';
+            modal.style.display = 'flex';
+        }
+
+        // 关闭新增链接弹窗
+        function closeAddCardModal() {
+            document.getElementById('addCardModal').style.display = 'none';
+        }
+
+        // 保存新增链接
+        function saveAddCard() {
+            const cardName = document.getElementById('cardName').value.trim();
+            const cardUrl = document.getElementById('cardUrl').value.trim();
+            const cardDesc = document.getElementById('cardDesc').value.trim();
+
+            if (!cardName || !cardUrl) {
+                alert('请填写链接名称和地址');
+                return;
+            }
+
+            // 添加链接
+            if (!navigationData[currentCategory]) {
+                navigationData[currentCategory] = [];
+            }
+            navigationData[currentCategory].push({
+                name: cardName,
+                url: cardUrl,
+                desc: cardDesc
+            });
+
+            // 保存数据
+            saveNavigationData();
+            renderCards(currentCategory);
+            closeAddCardModal();
+        }
+
+        // 打开编辑链接弹窗
+        function openEditCardModal(index) {
+            const modal = document.getElementById('editCardModal');
+            const card = navigationData[currentCategory][index];
+            document.getElementById('editCardName').value = card.name;
+            document.getElementById('editCardUrl').value = card.url;
+            document.getElementById('editCardDesc').value = card.desc;
+            modal.style.display = 'flex';
+            currentCardIndex = index;
+        }
+
+        // 关闭编辑链接弹窗
+        function closeEditCardModal() {
+            document.getElementById('editCardModal').style.display = 'none';
+            currentCardIndex = -1;
+        }
+
+        // 保存编辑链接
+        function saveEditCard() {
+            const cardName = document.getElementById('editCardName').value.trim();
+            const cardUrl = document.getElementById('editCardUrl').value.trim();
+            const cardDesc = document.getElementById('editCardDesc').value.trim();
+
+            if (!cardName || !cardUrl) {
+                alert('请填写链接名称和地址');
+                return;
+            }
+
+            // 更新链接
+            navigationData[currentCategory][currentCardIndex] = {
+                name: cardName,
+                url: cardUrl,
+                desc: cardDesc
+            };
+
+            // 保存数据
+            saveNavigationData();
+            renderCards(currentCategory);
+            closeEditCardModal();
+        }
+
+        // 删除链接
+        function deleteCard(index) {
+            if (confirm('确定要删除这个链接吗？')) {
+                navigationData[currentCategory].splice(index, 1);
+                saveNavigationData();
+                renderCards(currentCategory);
+            }
+        }
+
+        // 点击模态框外部关闭
+        window.addEventListener('click', (e) => {
+            const modals = ['editModal', 'addTabModal', 'editTabModal', 'addCardModal', 'editCardModal'];
+            modals.forEach(modalId => {
+                const modal = document.getElementById(modalId);
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        });
+
+        // 初始化页面
+        init();
+    </script>
+</body>
+</html>
